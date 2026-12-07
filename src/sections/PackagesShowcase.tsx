@@ -1,6 +1,6 @@
 import type React from "react";
 import { useRef } from "react";
-import { CUSTOM_TIERS, INCLUDED, PRICING_MODEL_VERSION, TIERS, deepAuditLabel, money, moneyRange, type TierId } from "@/lib/pricing";
+import { CUSTOM_TIERS, INCLUDED, PRICING_MODEL_VERSION, TIERS, deepAuditLabel, money, type TierId } from "@/lib/pricing";
 import { CurrencyToggle, useCurrency } from "@/lib/currency";
 import { whatsappHref } from "@/lib/contact";
 import { Arrow, ChapterLabel, SplitWords } from "@/components/ui";
@@ -10,8 +10,8 @@ import { cn } from "@/utils/cn";
 
 /* ------------------------------------------------------------------
  * Landing-page packages: one pinned scroll that walks through each
- * package (friendly copy, PM-1.1 prices), then "Scope first. Clear total."
- * Copy lives here; prices come from lib/pricing so they never drift.
+ * package (friendly copy, PM-1.3). Public cards show "From" only.
+ * Formal ranges live in the estimate and written quotes.
  * ------------------------------------------------------------------ */
 export const PACKAGE_COPY: Record<
   TierId,
@@ -28,7 +28,7 @@ export const PACKAGE_COPY: Record<
       "A look that makes the next step obvious",
     ],
     goodFor: "Trades, tutors, consultants and small local shops.",
-    note: "50% EFT deposit to start. No audit needed.",
+    note: "50% EFT deposit to start. No full audit required.",
   },
   Flow: {
     tagline: "Enquiries that don't go cold",
@@ -41,7 +41,7 @@ export const PACKAGE_COPY: Record<
       "Repetitive admin taken off your plate",
     ],
     goodFor: "Salons, clinics, guesthouses and service teams.",
-    note: "50% EFT deposit to start. No audit needed.",
+    note: "50% EFT deposit to start. No full audit required.",
   },
   Business: {
     tagline: "One system, not ten chats",
@@ -54,7 +54,7 @@ export const PACKAGE_COPY: Record<
       "Your tools connected so information moves by itself",
     ],
     goodFor: "Established service businesses and multi-staff teams.",
-    note: `Starts with a free Leak Scan and call. The ${deepAuditLabel()} Deep Audit is credited to your build.`,
+    note: "Starts with the Deep Audit (credited toward the build within 30 days).",
   },
   Custom: {
     tagline: "Built around your business",
@@ -67,7 +67,7 @@ export const PACKAGE_COPY: Record<
       "A fixed, written scope agreed before we start",
     ],
     goodFor: "Specialist firms, multi-location businesses and automation builds.",
-    note: `Starts with a free Leak Scan and call. The ${deepAuditLabel()} Deep Audit is credited to your build.`,
+    note: "Starts with the Deep Audit (credited toward the build within 30 days).",
   },
 };
 
@@ -90,11 +90,12 @@ export function PackageButtons({ id, className, compact = false }: { id: TierId;
 function PriceBlock({ id }: { id: TierId }) {
   const { currency } = useCurrency();
   const t = TIERS[id];
+  const audit = deepAuditLabel(currency);
   return (
     <div className="border border-line bg-ink-2/80 p-6 backdrop-blur md:p-8">
       <span className="micro text-dim">SETUP</span>
       <p className="display mt-2 text-[clamp(34px,3.4vw,52px)] normal-case">From {money(t.setup[0], currency)}</p>
-      <p className="mt-1 text-sm text-muted">Usually {moneyRange(t.setup[0], t.setup[1], currency, id === "Custom")}, depending on what you need.</p>
+      <p className="mt-1 text-sm text-muted">Confirmed in your written quote after scope.</p>
       <div className="my-5 h-px bg-line" />
       <span className="micro text-dim">MONTHLY CARE</span>
       <p className="mt-2 text-xl text-cream">
@@ -102,6 +103,9 @@ function PriceBlock({ id }: { id: TierId }) {
         <span className="text-muted"> / month</span>
       </p>
       <p className="mt-1 text-sm text-muted">Hosting, monitoring and {INCLUDED[id].smallChanges}.</p>
+      {(id === "Business" || id === "Custom") && (
+        <p className="mt-4 text-xs text-peach">Deep Audit {audit} — credited toward the build within 30 days.</p>
+      )}
       {id === "Custom" ? (
         <ul className="mt-5 divide-y divide-line border-y border-line text-sm">
           {CUSTOM_TIERS.map((c) => (
@@ -225,7 +229,7 @@ export function PackagesShowcase() {
             <br />
             <em>Clear pricing.</em>
           </h2>
-          <p className="lede mt-6 max-w-xl">Four packages and one honest price list. Scroll through them, or jump straight to the one that fits.</p>
+          <p className="lede mt-6 max-w-xl">Four packages. Scroll through them, or jump straight to the one that fits. Final price follows a written quote.</p>
         </div>
 
         {/* Package panels */}
@@ -276,10 +280,10 @@ export function PackagesShowcase() {
           })}
         </div>
 
-        {/* Payoff: scope first, clear total, four big boxes */}
+        {/* Payoff */}
         <div className="pkg-payoff pad-x relative z-10 border-t border-line py-20 motion-safe:md:absolute motion-safe:md:inset-0 motion-safe:md:flex motion-safe:md:flex-col motion-safe:md:justify-center motion-safe:md:border-0 motion-safe:md:py-0 motion-safe:md:pt-20">
           <div className="text-center">
-            <span className="micro text-copper">WEBSITES · AUDITS · AUTOMATION</span>
+            <span className="micro text-copper">FIND THE LEAK · STOP THE LEAK</span>
             <h3 className="display mt-4 text-[clamp(48px,7vw,116px)]">
               <SplitWords text="Scope first." />
               <br />
@@ -288,7 +292,7 @@ export function PackagesShowcase() {
               </em>
             </h3>
             <p className="mx-auto mt-4 max-w-2xl text-muted">
-              50% EFT deposit once your written scope and total are agreed; the balance on delivery. Business and Custom start with a free Leak Scan and a 30-minute call.
+              Start and Flow: 50% deposit to start. Business and Custom: Deep Audit first (credited within 30 days), then build deposit. All quotes valid 7 days.
             </p>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

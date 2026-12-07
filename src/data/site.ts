@@ -82,25 +82,41 @@ export const FAQ = [
     q: "What is a Free Leak Scan?",
     a: "Submit your business name and website using the enquiry form. We review the public information and follow up on WhatsApp. You can also request a free 30-minute video call. The scan is not an instant report, locked price or implementation plan.",
   },
-  { q: "How do I start?", a: "Free Leak Scan → 30-minute call → clear package or tier → written total → 50% EFT deposit → build." },
+  { q: "How do I start?", a: "Free Leak Scan → 30-minute call → clear package or tier → written total → deposit (50% for Start/Flow; Deep Audit for Business and above) → build." },
   {
     q: "How do payments work?",
-    a: "The default is a 50% EFT deposit to start and the balance on delivery or go-live. Banking details are provided on invoices only. The R3,500 Deep Audit is credited to a build agreed within 30 days.",
+    a: "Start and Flow: 50% EFT deposit to start, balance on delivery. Business, Custom and Automation Build: Deep Audit (R3,500 / $1,250) paid upfront and credited in full toward the build if agreed within 30 days, then 50% of the remaining build price as deposit, then 50% on delivery. Banking details are provided on invoices only. Invoices are payable within 48 hours. A late fee of R500 per week applies after the agreed due date.",
+  },
+  {
+    q: "What is the Deep Audit?",
+    a: "The Deep Audit (R3,500 / $1,250) maps every leak, confirms scope and locks the build plan. It is paid upfront for Business and above and is credited in full against the build deposit if the build is agreed within 30 days.",
+  },
+  {
+    q: "How long is a quote valid?",
+    a: "All quotes (website estimates and formal proposals) are valid for 7 days. After that the price may change.",
+  },
+  {
+    q: "What about third-party costs (domain, payment provider, etc.)?",
+    a: "If we buy a domain, payment-provider setup or similar for you, that cost is collected with the first build payment (on top of the deposit). It is never part of the project total. Costs you pay directly (e.g. transaction fees) are listed only.",
   },
   {
     q: "What do the monthly amounts cover?",
-    a: "Only the care and support inclusions listed for your package or written proposal. New pages, features, integrations, or other out-of-scope work are quoted as a change request or change bundle.",
+    a: "Only the care and support inclusions listed for your package or written proposal. New pages, features, integrations, or other out-of-scope work are quoted as a change request or change bundle (R200 per small edit, or an edit bundle).",
   },
   {
-    q: "How does Custom start at R15,000 if a project may cost R45,000–R90,000?",
-    a: "R15,000 is the Custom Site tier. Custom + Light automation starts at R25,000, Custom Systems at R45,000, and Custom Platform at R70,000+. The band depends on systems connected and scope — not a random jump. After the audit, the quote names the tier, lists the scope, and fixes the total in writing.",
+    q: "How does Custom start at R15,000 if a project may cost more?",
+    a: "R15,000 is the Custom Site floor. The final price depends on systems connected, custom logic and effort. After the Deep Audit the quote names the tier, lists the scope, and fixes the total in writing. Custom is uncapped.",
   },
   {
-    q: "How is marketing priced for clients and marketing-only clients?",
-    a: "Package clients and standalone clients have different monthly base rates. The management fee is the higher of the applicable base rate or 12% of ad spend; ad spend is paid separately to the platform. Annual options are available.",
+    q: "How is marketing priced?",
+    a: "Optional. Management fee is the higher of R1,500/month or 12% of ad spend. Your own ad budget is separate (Meta from R3,000, Google from R5,000). Existing clients may receive a 15% loyalty discount on ad-management fees only.",
   },
   {
     q: "Do you guarantee leads or sales?",
     a: "No. We use research, platform data and structured testing, but do not guarantee leads or sales from marketing or builds.",
+  },
+  {
+    q: "What about quote revisions and rush work?",
+    a: "The first quote and one revision are free. From the third quote onward each revised quote costs R650 (or $40). A 20% rush fee applies if you request an earlier delivery date, even if we deliver early.",
   },
 ];

@@ -1,14 +1,16 @@
 /* ------------------------------------------------------------------
- * Skerp Studio pricing model — ported 1:1 from the live site (PM-1.1).
- * Do not change numbers here without updating the written proposals.
+ * Skerp Studio pricing model — updated for PM-1.3 commercial rules.
+ * Public site shows indicative "From" amounts and the Deep Audit price.
+ * Formal quotes use the full engine (PM-1.3) and written proposals.
  * ------------------------------------------------------------------ */
 
-export const PRICING_MODEL_VERSION = "PM-1.1";
+export const PRICING_MODEL_VERSION = "PM-1.3";
 
 export type TierId = "Start" | "Flow" | "Business" | "Custom";
 export type Currency = "ZAR" | "USD" | "EUR" | "GBP" | "AUD";
 export const CURRENCIES: Currency[] = ["ZAR", "USD", "EUR", "GBP", "AUD"];
 
+// Indicative bands kept for the estimate calculator only. Public package cards show "From" only.
 export const TIERS: Record<TierId, { setup: [number, number]; monthly: [number, number]; monthlyNote?: string }> = {
   Start: { setup: [1500, 3000], monthly: [399, 399] },
   Flow: { setup: [4000, 8000], monthly: [799, 799] },
@@ -31,7 +33,7 @@ export const INCLUDED: Record<TierId, { monthly: number; smallChanges: string }>
 };
 
 export const CHANGE_BUNDLES = [
-  { id: "ad_hoc", name: "Ad-hoc", changes: "1–4", price: 180, priceUnit: "per change", validityDays: 90 },
+  { id: "ad_hoc", name: "Ad-hoc", changes: "1–4", price: 200, priceUnit: "per change", validityDays: 90 },
   { id: "s5", name: "Top-up S5", changes: 5, price: 750, priceUnit: "bundle", validityDays: 90 },
   { id: "m10", name: "Top-up M10", changes: 10, price: 1300, priceUnit: "bundle", validityDays: 90 },
   { id: "l20", name: "Top-up L20", changes: 20, price: 2200, priceUnit: "bundle", validityDays: 90 },
@@ -51,7 +53,16 @@ export const MARKETING_RATES = [
   { id: "meta_google_bundle", name: "Meta + Google bundle", short: "Meta + Google Ads", clientRate: 7500, nonClientRate: 9000, inHouse: true },
 ];
 export const MARKETING_SPEND_PERCENT = 12;
+
+/** Deep Audit — flat international fee so it does not move with the rand. */
 export const DEEP_AUDIT_PRICE = 3500;
+export const DEEP_AUDIT_USD = 1250;
+
+export const QUOTE_VALIDITY_DAYS = 7;
+export const EXTRA_EDIT_PRICE = 200;
+export const REVISION_FEE_ZAR = 650;
+export const REVISION_FEE_USD = 40;
+export const RUSH_FEE_PERCENT = 20;
 
 /* ------------------------- Packages content ------------------------- */
 export interface PackageInfo {
@@ -121,9 +132,9 @@ export const PACKAGES: PackageInfo[] = [
 ];
 
 /* ------------------------- Currency helpers ------------------------- */
-const FX: Record<Exclude<Currency, "ZAR">, number> = { USD: 16.4, EUR: 18.5, GBP: 21.7, AUD: 11.5 };
+const FX: Record<Exclude<Currency, "ZAR">, number> = { USD: 16.5, EUR: 18.5, GBP: 21.7, AUD: 11.5 };
 
-/** Converts a rand amount into a rounded foreign amount (same rounding steps as the live site). */
+/** Converts a rand amount into a rounded foreign amount. */
 export function convert(amount: number, currency: Currency): number {
   if (currency === "ZAR") return amount;
   const value = amount / FX[currency];
@@ -155,7 +166,14 @@ export function moneyRange(low: number, high: number, currency: Currency, plus =
   return `${formatMoney(convert(low, currency), currency)}–${formatMoney(convert(high, currency), currency)}${suffix}`;
 }
 
-export const deepAuditLabel = () => `R${DEEP_AUDIT_PRICE.toLocaleString("en-US")}`;
+/** Deep Audit label in the selected currency. International uses the flat USD fee. */
+export function deepAuditLabel(currency: Currency = "ZAR"): string {
+  if (currency === "USD") return `$${DEEP_AUDIT_USD.toLocaleString("en-US")}`;
+  if (currency === "ZAR") return `R${DEEP_AUDIT_PRICE.toLocaleString("en-US")}`;
+  // Other currencies: convert the USD flat fee
+  const usdToLocal = DEEP_AUDIT_USD * (currency === "EUR" ? 0.92 : currency === "GBP" ? 0.78 : currency === "AUD" ? 1.52 : 1);
+  return formatMoney(Math.round(usdToLocal), currency);
+}
 
 /* ------------------------- Estimate engine ------------------------- */
 export interface EstimateInputs {
@@ -312,7 +330,6 @@ export function buildEstimate(f: EstimateInputs): Estimate {
   const level = levelFor(scs, engine);
   const tier = TIERS[level];
   const [sLow, sHigh] = band(tier.setup[0], tier.setup[1], scs);
-  // Note: the live model rounds fixed monthly amounts to the nearest R50 too (e.g. R399 → R400).
   const [mLow, mHigh] = band(tier.monthly[0], tier.monthly[1], scs);
   return {
     level,
@@ -382,7 +399,7 @@ export const ESTIMATE_TOGGLES: { key: keyof EstimateInputs; label: string }[] = 
 
 /* ------------------------------------------------------------------
  * "Get quote" presets: open the estimate already shaped like each package
- * (PM-1.1). The client can still change every answer.
+ * (PM-1.3). The client can still change every answer.
  * ------------------------------------------------------------------ */
 export const PACKAGE_PRESETS: Record<TierId, EstimateInputs> = {
   Start: { ...DEFAULT_ESTIMATE_INPUTS },

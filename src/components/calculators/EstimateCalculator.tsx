@@ -1,8 +1,9 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   DEFAULT_ESTIMATE_INPUTS,
   ESTIMATE_SELECTS,
   ESTIMATE_TOGGLES,
+  QUOTE_VALIDITY_DAYS,
   buildEstimate,
   monthlyLabel,
   setupLabel,
@@ -16,9 +17,30 @@ import { TAGLINE } from "@/data/site";
 
 type Step = "needs" | "details" | "result";
 
+const ESTIMATE_DRAFT_KEY = "skerp-estimate-draft";
+
+function loadEstimateDraft(): EstimateInputs | null {
+  try {
+    const raw = localStorage.getItem(ESTIMATE_DRAFT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? { ...DEFAULT_ESTIMATE_INPUTS, ...parsed } : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveEstimateDraft(inputs: EstimateInputs) {
+  try {
+    localStorage.setItem(ESTIMATE_DRAFT_KEY, JSON.stringify(inputs));
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: () => void; preset?: EstimateInputs; presetLabel?: string }) {
   const { currency } = useCurrency();
-  const [inputs, setInputs] = useState<EstimateInputs>(preset ?? DEFAULT_ESTIMATE_INPUTS);
+  const [inputs, setInputs] = useState<EstimateInputs>(() => preset ?? loadEstimateDraft() ?? DEFAULT_ESTIMATE_INPUTS);
   const [step, setStep] = useState<Step>("needs");
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   const [status, setStatus] = useState("");
@@ -27,6 +49,10 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
     const d = readDraft();
     return { name: d.name || "", business: d.business || "", whatsapp: d.whatsapp || "", email: d.email || "", website: d.website || "", message: "" };
   });
+
+  useEffect(() => {
+    saveEstimateDraft(inputs);
+  }, [inputs]);
 
   const set = <K extends keyof EstimateInputs>(key: K, value: EstimateInputs[K]) => setInputs((p) => ({ ...p, [key]: value }));
 
@@ -68,7 +94,7 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
     setSending(true);
     setStatus("");
     scrollPanelTop();
-    const validUntil = new Date(Date.now() + 1440 * 60 * 1000);
+    const validUntil = new Date(Date.now() + QUOTE_VALIDITY_DAYS * 24 * 60 * 60 * 1000);
     try {
       await submitNetlifyForm({
         "form-name": "estimate",
@@ -109,7 +135,7 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
   const quoteMessage = (service: string) => {
     const q = estimate
       ? [
-          `Quote (valid 24 hours · ${currency}):`,
+          `Quote (valid ${QUOTE_VALIDITY_DAYS} days · ${currency}):`,
           `Level: Skerp ${estimate.level}`,
           `Setup: ${setupLabel(estimate, currency)}`,
           `Monthly: ${monthlyLabel(estimate, currency)}`,
@@ -139,7 +165,7 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
   return (
     <div>
       <div className="no-print mb-8 flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <p className="max-w-md text-sm text-muted">Answer a few questions to get an indicative price. Choose your currency.</p>
+        <p className="max-w-md text-sm text-muted">Answer a few questions to get an indicative price. Choose your currency. Your answers are saved in this browser.</p>
         <CurrencyToggle />
       </div>
 
@@ -227,7 +253,16 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
             </label>
             <label className="field">
               Website (optional)
-              <input name="website" type="url" placeholder="https://" value={lead.website} onChange={(e) => setLead({ ...lead, website: e.target.value })} />
+              <input
+                name="website"
+                type="url"
+                placeholder="https://"
+                value={lead.website}
+                onChange={(e) => setLead({ ...lead, website: e.target.value })}
+                onFocus={(e) => {
+                  if (e.target.value === "https://") e.target.value = "";
+                }}
+              />
             </label>
             <label className="field sm:col-span-2">
               Message (optional)
@@ -260,7 +295,7 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
               </div>
             </header>
             <p className="mt-5 text-xs leading-relaxed text-[#5f6058]">
-              This document is an estimate only — not a quotation or contract. A quote names the tier, lists its scope, and fixes the total in writing. Final
+              This document is an estimate only — not a quotation or contract. A formal quote names the tier, lists its scope, and fixes the total in writing. Final
               pricing follows confirmed scope (Deep Audit for Business and Custom).
             </p>
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
@@ -284,7 +319,7 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
                   <br />
                   {monthlyLabel(estimate, currency)}
                 </p>
-                <p className="mt-2 text-xs text-[#77756d]">Valid for 24 hours · {currency} · not a final quote</p>
+                <p className="mt-2 text-xs text-[#77756d]">Valid for {QUOTE_VALIDITY_DAYS} days · {currency} · not a final quote</p>
               </div>
             </div>
             <div className="mt-8 grid gap-6 border-t border-[#c4c0b6] pt-6 sm:grid-cols-2">
@@ -306,14 +341,14 @@ export function EstimateCalculator({ onClose, preset, presetLabel }: { onClose: 
               </div>
             </div>
             <p className="mt-8 border-t border-[#c4c0b6] pt-5 text-xs leading-relaxed text-[#5f6058]">
-              This estimate is valid for 24 hours. Review it first, then enquire, print or email when you are ready. Business and Custom require a Deep Audit
-              before final price. The written quote lists the tier, scope and fixed total. Builds use a 50% EFT deposit to start, with the balance due on
-              delivery or go-live; banking details are provided on invoices only. Out-of-scope work is a change request or change bundle.
+              This estimate is valid for {QUOTE_VALIDITY_DAYS} days. Review it first, then enquire, print or email when you are ready. Business and Custom require a Deep Audit
+              (R3,500 / $1,250) before final price. The written quote lists the tier, scope and fixed total. Start and Flow use a 50% EFT deposit to start; Business and above
+              use the Deep Audit as the first payment (credited within 30 days), then a build deposit. Banking details are provided on invoices only. Out-of-scope work is a change request or change bundle.
             </p>
           </article>
 
           <div className="no-print mt-6 flex flex-wrap gap-3">
-            <button type="button" className="btn btn-primary" onClick={() => enquire(`Skerp ${estimate.level} (from my estimate)`)}>
+            <button type="button" className="btn btn-primary" onClick={whatsappEstimate}>
               ENQUIRE ABOUT THIS ESTIMATE <Arrow diagonal />
             </button>
             <button type="button" className="btn btn-ghost" onClick={print}>
