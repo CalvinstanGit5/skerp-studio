@@ -61,12 +61,6 @@ export const PROJECTS = [
     discipline: "WEBSITE · DESIGN & DEVELOPMENT",
   },
   {
-    name: "Goldveld Charters",
-    url: "https://goldveld-charters.netlify.app/",
-    sector: "Group transport",
-    discipline: "WEBSITE · DESIGN & DEVELOPMENT",
-  },
-  {
     name: "Coastal View (Mossel Bay)",
     url: "https://joubesigheidhier.netlify.app/",
     sector: "Hospitality · coastal accommodation",
