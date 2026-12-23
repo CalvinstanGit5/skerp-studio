@@ -51,17 +51,6 @@ const PROJECTS: Project[] = [
     accent: "#CC8A52",
   },
   {
-    id: "goldveld-charters",
-    name: "Goldveld Charters",
-    short: "Goldveld",
-    description: "Reliable private bus and group transport across Southern Africa, direct on WhatsApp.",
-    category: "WEBSITE · DESIGN & DEVELOPMENT",
-    context: "GROUP TRANSPORT · GAUTENG",
-    url: "https://goldveld-charters.netlify.app/",
-    domain: "goldveld-charters.netlify.app",
-    accent: "#C49A67",
-  },
-  {
     id: "coastal-view",
     name: "Coastal View (Mossel Bay)",
     short: "Coastal View",
@@ -93,7 +82,7 @@ export default function SelectedWork() {
           A few examples of the digital experiences we create for businesses.
         </p>
         <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#242620]/50">
-          05 live websites
+          04 live websites
         </p>
 
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
