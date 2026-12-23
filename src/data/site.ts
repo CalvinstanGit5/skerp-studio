@@ -60,6 +60,18 @@ export const PROJECTS = [
     sector: "Wellness & lifestyle",
     discipline: "WEBSITE · DESIGN & DEVELOPMENT",
   },
+  {
+    name: "Goldveld Charters",
+    url: "https://goldveld-charters.netlify.app/",
+    sector: "Group transport",
+    discipline: "WEBSITE · DESIGN & DEVELOPMENT",
+  },
+  {
+    name: "Coastal View (Mossel Bay)",
+    url: "https://joubesigheidhier.netlify.app/",
+    sector: "Hospitality · coastal accommodation",
+    discipline: "WEBSITE · DESIGN & DEVELOPMENT",
+  },
 ];
 
 /* ---------------- 05 · Impact defaults (same as the original calculators) ---------------- */
