@@ -1,9 +1,7 @@
 /**
- * Temporary restored SelectedWork — simple grid until full scroll showcase is restored.
- * Full animated version is in artifacts/SelectedWork-FIXED.tsx
+ * SelectedWork — Skerp Studio showcase (grid layout).
+ * Projects: Agri-Edge, Sweet Charlie, Lotus & Divya, Coastal View.
  */
-import { ArrowUpRight } from "lucide-react";
-
 type Project = {
   id: string;
   name: string;
@@ -63,6 +61,26 @@ const PROJECTS: Project[] = [
     accent: "#7BA3B0",
   },
 ];
+
+function ArrowUpRight({ className = "" }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M7 17L17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  );
+}
 
 export default function SelectedWork() {
   return (
